@@ -1,721 +1,147 @@
+import React, { useMemo, useState } from 'react';
+import { BookOpen, Calculator, Check, ChevronDown, ChevronRight, CircleHelp, FileText, Home, Landmark, Menu, Search, ShieldCheck, Target, TrendingUp, X } from 'lucide-react';
 
-import React, { useState, useEffect } from 'react';
-import { supabase } from './supabaseClient';
-import {
-    LayoutDashboard,
-    Search,
-    FileText,
-    Calculator,
-    Scale,
-    KanbanSquare,
-    Settings,
-    Sun,
-    Moon,
-    CheckCircle,
-    ArrowUp,
-    ArrowDown,
-    Menu,
-    X,
-    Home,
-    DollarSign,
-    TrendingUp,
-    Users,
-    Building,
-    Briefcase,
-    FileSignature,
-    PenTool,
-    Import,
-    ChevronRight,
-    MapPin,
-    Lock,
-    Unlock,
-    AlertCircle
-} from 'lucide-react';
+const STATES = [
+  ['Alabama','AL'],['Alaska','AK'],['Arizona','AZ'],['Arkansas','AR'],['California','CA'],['Colorado','CO'],['Connecticut','CT'],['Delaware','DE'],['Florida','FL'],['Georgia','GA'],['Hawaii','HI'],['Idaho','ID'],['Illinois','IL'],['Indiana','IN'],['Iowa','IA'],['Kansas','KS'],['Kentucky','KY'],['Louisiana','LA'],['Maine','ME'],['Maryland','MD'],['Massachusetts','MA'],['Michigan','MI'],['Minnesota','MN'],['Mississippi','MS'],['Missouri','MO'],['Montana','MT'],['Nebraska','NE'],['Nevada','NV'],['New Hampshire','NH'],['New Jersey','NJ'],['New Mexico','NM'],['New York','NY'],['North Carolina','NC'],['North Dakota','ND'],['Ohio','OH'],['Oklahoma','OK'],['Oregon','OR'],['Pennsylvania','PA'],['Rhode Island','RI'],['South Carolina','SC'],['South Dakota','SD'],['Tennessee','TN'],['Texas','TX'],['Utah','UT'],['Vermont','VT'],['Virginia','VA'],['Washington','WA'],['West Virginia','WV'],['Wisconsin','WI'],['Wyoming','WY']
+].map(([name, code]) => ({ name, code }));
 
-const WholesaleNexus = () => {
-    const [activeTab, setActiveTab] = useState('dashboard');
-    const [darkMode, setDarkMode] = useState(true);
-    const [sidebarOpen, setSidebarOpen] = useState(true);
-
-    // Toggle Dark Mode
-    useEffect(() => {
-        if (darkMode) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    }, [darkMode]);
-
-    const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
-
-    // Navigation Items
-    const navItems = [
-        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-        { id: 'zillow', label: 'Zillow Intelligence', icon: Search },
-        { id: 'pipeline', label: 'Pipeline Tracking', icon: KanbanSquare },
-        { id: 'documents', label: 'Document Center', icon: FileText },
-        { id: 'roi', label: 'ROI Analysis', icon: Calculator },
-        { id: 'legal', label: 'Legal Hub', icon: Scale },
-    ];
-
-    return (
-        <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-slate-900 text-white' : 'bg-gray-50 text-slate-900'}`}>
-
-            {/* Mobile Header */}
-            <div className="md:hidden flex items-center justify-between p-4 border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
-                <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-400">
-                    WholesaleNexus
-                </h1>
-                <button onClick={toggleSidebar} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800">
-                    {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
-                </button>
-            </div>
-
-            <div className="flex h-screen overflow-hidden">
-
-                {/* Sidebar */}
-                <aside
-                    className={`
-            absolute md:relative z-40 h-full w-64 transform transition-transform duration-300 ease-in-out
-            ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0 md:w-20'}
-            bg-white dark:bg-slate-950 border-r border-gray-200 dark:border-slate-800 flex flex-col
-          `}
-                >
-                    {/* Logo Area */}
-                    <div className="h-16 flex items-center justify-center border-b border-gray-200 dark:border-slate-800">
-                        {sidebarOpen ? (
-                            <span className="text-2xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-cyan-500">
-                                Nexus
-                            </span>
-                        ) : (
-                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white font-bold">
-                                N
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Nav Links */}
-                    <nav className="flex-1 overflow-y-auto py-4 space-y-2 px-3">
-                        {navItems.map((item) => (
-                            <button
-                                key={item.id}
-                                onClick={() => {
-                                    setActiveTab(item.id);
-                                    if (window.innerWidth < 768) setSidebarOpen(false);
-                                }}
-                                className={`
-                  w-full flex items-center p-3 rounded-2xl transition-all duration-200 group
-                  ${activeTab === item.id
-                                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 shadow-sm'
-                                        : 'text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'}
-                `}
-                            >
-                                <item.icon size={22} className={`shrink-0 ${activeTab === item.id ? 'text-blue-600 dark:text-blue-400' : ''}`} />
-                                {sidebarOpen && (
-                                    <span className="ml-3 font-medium whitespace-nowrap">{item.label}</span>
-                                )}
-                                {!sidebarOpen && activeTab === item.id && (
-                                    <div className="absolute left-16 bg-blue-600 text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity z-50 pointer-events-none">
-                                        {item.label}
-                                    </div>
-                                )}
-                            </button>
-                        ))}
-                    </nav>
-
-                    {/* Bottom Actions */}
-                    <div className="p-4 border-t border-gray-200 dark:border-slate-800 space-y-2">
-                        <button
-                            onClick={() => setDarkMode(!darkMode)}
-                            className={`
-                w-full flex items-center justify-center p-3 rounded-2xl transition-colors
-                ${darkMode ? 'bg-slate-800 text-yellow-400 hover:bg-slate-700' : 'bg-blue-100 text-blue-600 hover:bg-blue-200'}
-              `}
-                        >
-                            {darkMode ? <Sun size={20} /> : <Moon size={20} />}
-                            {sidebarOpen && <span className="ml-3 font-medium">{darkMode ? 'Light Mode' : 'Dark Mode'}</span>}
-                        </button>
-                    </div>
-                </aside>
-
-                {/* Main Content Area */}
-                <main className="flex-1 overflow-y-auto relative scroll-smooth bg-gray-50 dark:bg-slate-900">
-                    <div className="container mx-auto p-4 md:p-8 max-w-7xl animate-fade-in">
-
-                        {/* Dynamic Header */}
-                        <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div>
-                                <h2 className="text-3xl font-bold text-slate-900 dark:text-white pb-1">
-                                    {navItems.find(i => i.id === activeTab)?.label}
-                                </h2>
-                                <p className="text-slate-500 dark:text-slate-400">
-                                    Welcome back, Investor. Here's your portfolio overview.
-                                </p>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <button className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl hover:shadow-md transition-shadow">
-                                    <Settings size={18} />
-                                    <span>Settings</span>
-                                </button>
-                                <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold ring-2 ring-white dark:ring-slate-700">
-                                    JD
-                                </div>
-                            </div>
-                        </header>
-
-                        {/* Content Views */}
-                        <div className="min-h-[600px]">
-                            {activeTab === 'dashboard' && <DashboardView />}
-                            {activeTab === 'zillow' && <ZillowIntelligenceView />}
-                            {activeTab === 'pipeline' && <PipelineTrackingView />}
-                            {activeTab === 'documents' && <DocumentCenterView />}
-                            {activeTab === 'roi' && <ROIAnalysisView />}
-                            {activeTab === 'legal' && <LegalHubView />}
-                        </div>
-
-                    </div>
-
-                    {/* Navigation Hub (Corner Action) */}
-                    <div className="fixed bottom-6 right-6 flex flex-col gap-2 z-40">
-                        <button
-                            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                            className="p-3 bg-white/80 dark:bg-slate-800/80 backdrop-blur border border-gray-200 dark:border-slate-700 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all text-blue-600 dark:text-blue-400"
-                        >
-                            <ArrowUp size={20} />
-                        </button>
-                        <button
-                            onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}
-                            className="p-3 bg-white/80 dark:bg-slate-800/80 backdrop-blur border border-gray-200 dark:border-slate-700 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all text-blue-600 dark:text-blue-400"
-                        >
-                            <ArrowDown size={20} />
-                        </button>
-                    </div>
-                </main>
-            </div>
-        </div>
-    );
+const LAW_SUMMARIES = {
+  AZ:{date:'2026-12-08',title:'Written wholesale-status disclosures',summary:'For residential property with fewer than five dwelling units, Arizona law requires a wholesale buyer to disclose that status in writing to the seller before a binding agreement. A wholesale seller assigning the contract must tell the buyer in writing that it holds an equitable interest and may not be able to convey title. The statute gives cancellation rights if required disclosure is missing.',citations:'A.R.S. § 44-5101',sources:[['Arizona Revised Statutes § 44-5101','https://www.azleg.gov/ars/44/05101.htm']]},
+  CT:{date:'2026-12-08',title:'Registration and wholesale-contract rules',summary:'Connecticut’s current statute requires a Department of Consumer Protection wholesaler registration effective July 1, 2026. Beginning October 1, 2026, a written wholesale disclosure report is required before a covered wholesale contract. Contracts must also include a three-business-day attorney/advisor review and cancellation provision; the statute sets a 90-day closing limit unless the parties sign a written extension.',citations:'Conn. Gen. Stat. ch. 392a, §§ 20-329aaa et seq.; P.A. 25-168',sources:[['Connecticut General Statutes, Chapter 392a','https://www.cga.ct.gov/2026/sup/chap_392a.htm'],['Connecticut DCP registration announcement','https://portal.ct.gov/dcp/news-releases-from-the-department-of-consumer-protection/2026-news-releases/real-estate-wholesalers-required-to-register-with-dcp']]},
+  IL:{date:'2026-12-08',title:'Repeated contract dealing can require a broker license',summary:'Illinois defines a real estate broker to include a pattern of dealing in contracts, including assignable purchase contracts and options, whether for another person or for oneself. The statute defines a pattern as one or more of the listed practices on two or more occasions in a 12-month period. Other brokerage, agency, and consumer-protection provisions may also apply.',citations:'225 ILCS 454/1-10(5)',sources:[['Illinois Real Estate License Act, § 1-10','https://www.ilga.gov/documents/legislation/ilcs/documents/022504540K1-10.htm']]},
+  IA:{date:'2026-12-08',title:'Broker license or broker representation',summary:'Iowa Code § 543B.6A defines residential wholesaling for one-to-four-unit property and requires the wholesaler to be a licensed real estate broker or represented by one. Written party and equitable-interest disclosures and an executed agency agreement must be provided before specified transaction contracts. Noncompliance can allow cancellation before closing and a civil penalty up to the greater of $10,000 or 10% of the sale price.',citations:'Iowa Code § 543B.6A; Iowa Admin. Code r. 193E-22',sources:[['Iowa Code § 543B.6A','https://www.legis.iowa.gov/docs/code/2026/543B.6A.pdf'],['Iowa Administrative Code, wholesaling rules','https://www.legis.iowa.gov/docs/iac/agency/06-25-2025.193E.pdf']]},
+  OH:{date:'2026-12-08',title:'Seller disclosure before contract',summary:'Ohio Senate Bill 155 took effect March 2, 2026. The state Division of Real Estate says wholesalers must provide a signed disclosure of their business model to the property owner before entering a contract. If required disclosure is missing, the owner may cancel before closing without penalty; the statute also addresses earnest-money handling. Licensing rules may separately limit public marketing.',citations:'Ohio S.B. 155, 136th General Assembly; Ohio Rev. Code § 5301.95',sources:[['Ohio Department of Commerce: SB 155 guidance','https://com.ohio.gov/about-us/media-center/news/repl-sb155'],['Ohio enacted Senate Bill 155','https://publicfiles.ohiosos.gov/free/publications/SessionLaws/136/136-SB-155.pdf']]},
+  OK:{date:'2026-12-08',title:'Residential wholesale disclosures and cancellation',summary:'Oklahoma’s Real Estate Commission says Senate Bill 1075 took effect November 1, 2025. Its consumer guidance describes written disclosure of intent to resell at a higher price, a two-business-day cancellation right, a required cancellation form, and restrictions on title clouding and acting as the homeowner’s advisor. OREC also says public marketing of an equitable contract interest may require an active real estate license.',citations:'59 O.S. § 858-301; 2025 Okla. Sess. Laws, S.B. 1075',sources:[['Oklahoma Real Estate Commission: Wholesale Transaction Scams','https://oklahoma.gov/orec/resources/scam-awareness/real-estate-and-property-scams/wholesale-transaction-scams.html'],['OREC: Investigations FAQ','https://oklahoma.gov/orec/investigations/investigations-faq.html']]},
+  OR:{date:'2026-12-08',title:'Registration and required disclosures',summary:'Oregon’s residential wholesaling law has applied since July 1, 2025. The Oregon Real Estate Agency says a residential wholesaler must register unless holding a qualifying real estate or property-management license. Written disclosures are required to buyers, sellers, assisting brokers, and in advertising; the agency explains the seller’s cancellation remedy when disclosure is omitted.',citations:'Oregon Laws 2024, ch. 3 (HB 4058); ORS ch. 696; OAR ch. 863, div. 17',sources:[['Oregon Real Estate Agency: residential wholesaling','https://www.oregon.gov/rea/pages/residential-property-wholesaling.aspx'],['OREA: wholesaling law and rule overview','https://www.oregon.gov/rea/newsroom/pages/2024-oren-j/property-wholesaling-law-rule-overview.aspx']]},
+  PA:{date:'2026-12-08',title:'Wholesale transactions and consumer cancellation',summary:'Pennsylvania Act 52 of 2024 added wholesale transactions to the real-estate licensing statute and defines covered residential wholesale activity. Required contract disclosures include the wholesale nature of the deal and the consumer’s rights. The law provides a nonwaivable cancellation period of up to 30 days after signing or until conveyance, whichever comes first; an agreement missing required information may be cancelled before conveyance.',citations:'Act of July 8, 2024, P.L. 545, No. 52 (SB 1173); 63 P.S. § 455.610',sources:[['Pennsylvania Act 52 of 2024','https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2024/0/0052..HTM']]},
+  NE:{date:'2026-12-08',title:'Broker licensing rules include dealing in purchase options',summary:'Nebraska’s Real Estate License Act includes dealing in options to buy real estate within its broker definition. For compensated activity performed directly or indirectly for another, the license requirement can attach to a single covered act. The Nebraska Real Estate Commission also publishes policies and an assignable-contract agency addendum; confirm how those materials apply to the specific role and transaction.',citations:'Neb. Rev. Stat. §§ 81-885.01(2), 81-885.03; Commission policies and interpretations',sources:[['Nebraska Revised Statutes § 81-885.01','https://www.nebraskalegislature.gov/laws/statutes.php?statute=81-885.01'],['Nebraska Real Estate Commission legal references and policies','https://nrec.nebraska.gov/legal/commission-statutes-rules-and-regulations-and-other-references']]},
+  SC:{date:'2026-12-08',title:'Wholesaling definition and contract-interest distinction',summary:'South Carolina’s Real Estate Practice Act defines wholesaling around marketing residential property before taking legal ownership for compensation. The South Carolina Real Estate Commission’s advisory opinion says an assignment of a contractual right to purchase is not, by itself, the defined act of wholesaling, but the full statutory definition and facts control. Marketing another person’s property for compensation can raise separate broker-licensing requirements.',citations:'S.C. Code §§ 40-57-5 et seq., including § 40-57-30(44)',sources:[['South Carolina Real Estate Commission advisory opinion','https://www.llr.sc.gov/re/News/Wholesaling-Assignment-of-Contracts-Guidance.pdf']]},
+  TN:{date:'2026-12-08',title:'Written equitable-interest disclosures',summary:'Tennessee’s 2025 law allows a buyer under contract to wholesale if written disclosures are made to the subsequent buyer or assignee and to the seller. The seller disclosure includes the buyer’s intent to market the equitable interest before contract execution and, if assignment is allowed, the assignment’s effective date at least three business days before it takes effect. Disclosures must be in bold, large print and included in the written agreement.',citations:'T.C.A. §§ 66-4-402–403; 2025 Tenn. Pub. Acts, ch. 72 (SB 909)',sources:[['Tennessee General Assembly: SB 909 bill information','https://wapp.capitol.tn.gov/apps/BillInfo/Default?BillNumber=SB0909&ga=114'],['Tennessee Code, 2026 edition','https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume2_2026.pdf']]},
+  TX:{date:'2026-12-08',title:'Equitable-interest assignment disclosure',summary:'Texas Occupations Code § 1101.0045 allows a person to acquire an option or purchase-contract interest and sell or assign it without a real-estate license if the person does not use it to engage in brokerage and discloses the equitable-interest nature in writing to any seller or potential buyer. The section says nondisclosure is real-estate brokerage. Other conduct can separately require a license.',citations:'Tex. Occ. Code § 1101.0045',sources:[['Texas Occupations Code, Chapter 1101','https://statutes.capitol.texas.gov/Docs/OC/html/OC.1101.htm']]}
 };
 
-// --- Sub-Components ---
+const LESSONS = [
+  { title:'Wholesaling foundations', time:'20 min', goal:'Explain the role of a contract buyer and how a wholesale transaction can be structured.', points:['Understand the difference between assigning a contract and buying then reselling property.','Describe your role honestly to sellers and buyers.','Know when a transaction needs a licensed professional or an attorney.'], task:'Write a plain-language explanation of your role that you could use with a seller.' },
+  { title:'Finding and qualifying leads', time:'25 min', goal:'Build a repeatable process for identifying a seller’s situation without making assumptions.', points:['Use public records and direct outreach responsibly.','Confirm ownership and decision-making authority.','Ask about goals, timing, condition, and what a successful sale looks like.'], task:'Create a short lead checklist and record the source and date for each lead.' },
+  { title:'Comparable sales and ARV', time:'30 min', goal:'Estimate a defensible after-repair value using recent, nearby, similar sold properties.', points:['Start with sold properties, not asking prices.','Favor the same property type, neighborhood, size, layout, and condition.','Adjust only for meaningful differences and show your assumptions.'], task:'Select three sold comps and explain why each one belongs in the analysis.' },
+  { title:'Repairs and scope of work', time:'30 min', goal:'Separate visible repairs from unknown costs and build a written estimate.', points:['Inspect major systems, roof, foundation, water intrusion, and safety items.','Use contractor estimates for high-cost or specialized work.','Add a contingency that reflects uncertainty and property condition.'], task:'Make a room-by-room repair list and flag items needing a professional inspection.' },
+  { title:'Offer math and investor margin', time:'25 min', goal:'Calculate a buyer’s purchase ceiling from costs and target profit rather than relying on one rule.', points:['Subtract repairs, holding and closing costs, resale costs, and target profit from ARV.','Account for the assignment fee separately.','Treat the 70% rule as a rough screening shortcut, not a universal standard.'], task:'Run one scenario with conservative ARV and higher repair costs.' },
+  { title:'Seller conversations and disclosures', time:'25 min', goal:'Communicate clearly, give sellers time to review, and document important terms.', points:['Do not promise a closing date or price you cannot support.','Explain contingencies, deposits, assignment rights, and cancellation terms in plain language.','Use required state disclosures and give sellers a chance to seek independent advice.'], task:'Practice describing your intended transaction without implying you are the end buyer if you are not.' },
+  { title:'Contracts and assignment', time:'35 min', goal:'Recognize the terms that control assignability, deadlines, access, deposits, and default.', points:['Read the actual purchase agreement and any addenda before signing.','Confirm whether assignment is permitted and whether consent or notice is required.','Do not use a template as a substitute for legal review in the property’s state.'], task:'Mark every deadline, contingency, notice requirement, and deposit obligation in a sample contract.' },
+  { title:'Marketing and buyer outreach', time:'25 min', goal:'Market only what you are legally entitled to market and describe the interest accurately.', points:['Confirm state rules before advertising a contract interest or property.','Do not imply ownership, agency, or authorization you do not have.','Keep records of buyer communications and marketing materials.'], task:'Draft a buyer summary that says exactly what interest is being offered.' },
+  { title:'Title, escrow, and closing', time:'30 min', goal:'Coordinate early with a title or closing professional and understand the settlement statement.', points:['Share the signed contract and assignment documents promptly.','Resolve liens, ownership questions, probate authority, and payoff issues early.','Verify who holds earnest money and how funds will be disbursed.'], task:'Create a closing checklist with a named owner and due date for each item.' },
+  { title:'Records, risk, and business habits', time:'20 min', goal:'Keep accurate transaction records and build a process that protects consumers and your business.', points:['Retain contracts, disclosures, consent, invoices, and communications.','Use secure handling for personal and financial information.','Review state, local, fair housing, privacy, and marketing rules before campaigns.'], task:'Set up a deal file template with a compliance and source-document section.' }
+];
 
-const DashboardView = () => {
-    const stats = [
-        { label: 'Active Deals', value: '12', change: '+2', icon: Briefcase, color: 'text-blue-500' },
-        { label: 'Pipeline Value', value: '$485k', change: '+12%', icon: DollarSign, color: 'text-green-500' },
-        { label: 'Total Leads', value: '1,240', change: '+58', icon: Users, color: 'text-purple-500' },
-        { label: 'Est. Profit', value: '$82k', change: '+5%', icon: TrendingUp, color: 'text-amber-500' },
-    ];
+const TERMS = [
+  ['After-repair value (ARV)','An estimate of what a property may sell for after completed repairs, based on relevant comparable closed sales. It is an estimate, not a guaranteed price.'],
+  ['Assignment','A transfer of a party’s rights or interest under a contract to another party, subject to the contract terms and applicable law.'],
+  ['Assignment fee','Compensation agreed for an assignment of contractual rights. Treatment, disclosures, and marketing rules vary by state and transaction.'],
+  ['Comparable sale (comp)','A recently sold property with sufficiently similar location, property type, size, layout, and condition to help estimate value.'],
+  ['Double closing','Two separate closings in sequence: an acquisition by one party and a later resale. Funding, disclosure, title, and licensing requirements should be checked.'],
+  ['Earnest money','A deposit delivered under a purchase contract. The contract controls amount, holder, deadlines, and the circumstances for return or forfeiture.'],
+  ['Equitable interest','A party’s claimed or recognized interest in property or a contract before legal title transfers. The scope and ability to market it depend on law and facts.'],
+  ['MAO','Maximum allowable offer: an investor’s estimate of the highest purchase price that fits a chosen cost and profit model. It is not a regulated or universal formula.'],
+  ['Novation','A new agreement that replaces an existing contractual obligation or party, generally requiring the parties’ consent. Ask an attorney to draft or review it.'],
+  ['Title commitment','A title insurer’s preliminary statement of requirements, exceptions, and conditions for issuing a title policy.'],
+  ['Wholesale transaction','A broad label commonly used for contract assignment or a short-term acquisition and resale. State law may define or regulate specific activities differently.']
+];
 
-    return (
-        <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {stats.map((stat, idx) => (
-                    <div key={idx} className="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700/50 hover:shadow-lg transition-all md:hover:-translate-y-1">
-                        <div className="flex items-center justify-between mb-4">
-                            <div className={`p-3 rounded-2xl bg-gray-50 dark:bg-slate-700/50 ${stat.color}`}>
-                                <stat.icon size={24} />
-                            </div>
-                            <span className="text-sm font-medium text-green-500 flex items-center gap-1 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-full">
-                                {stat.change} <ArrowUp size={12} />
-                            </span>
-                        </div>
-                        <h3 className="text-3xl font-bold text-slate-800 dark:text-white mb-1">{stat.value}</h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">{stat.label}</p>
-                    </div>
-                ))}
-            </div>
+const MONEY = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Number.isFinite(n)?n:0);
+const START_COMPS = [
+  { address:'Sample comp 1', saleDate:'', sold:315000, sqft:1550, weight:3 },
+  { address:'Sample comp 2', saleDate:'', sold:329000, sqft:1640, weight:2 },
+  { address:'Sample comp 3', saleDate:'', sold:302000, sqft:1480, weight:1 }
+];
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700/50">
-                    <h3 className="text-xl font-bold mb-6">Revenue Overview</h3>
-                    <div className="h-64 flex items-end justify-between px-2 gap-2">
-                        {[35, 45, 30, 60, 75, 50, 65, 80, 70, 90, 85, 95].map((h, i) => (
-                            <div key={i} className="w-full bg-blue-100 dark:bg-slate-700 rounded-t-xl relative group overflow-hidden">
-                                <div
-                                    style={{ height: `${h}%` }}
-                                    className="absolute bottom-0 w-full bg-gradient-to-t from-blue-600 to-cyan-400 rounded-t-xl transition-all duration-500 ease-out group-hover:opacity-90"
-                                ></div>
-                            </div>
-                        ))}
-                    </div>
-                    <div className="flex justify-between mt-4 text-xs font-medium text-slate-400">
-                        <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
-                        <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
-                    </div>
-                </div>
+function AppButton({children,onClick,kind='secondary',...props}) {
+  return <button onClick={onClick} className={`button button-${kind}`} {...props}>{children}</button>;
+}
 
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700/50">
-                    <h3 className="text-xl font-bold mb-6">Recent Activity</h3>
-                    <div className="space-y-4">
-                        {[1, 2, 3, 4].map((i) => (
-                            <div key={i} className="flex gap-4 items-start p-3 rounded-2xl hover:bg-gray-50 dark:hover:bg-slate-700/30 transition-colors">
-                                <div className="h-10 w-10 rounded-full bg-blue-100 dark:bg-slate-700 flex items-center justify-center text-blue-600 shrink-0">
-                                    <AlertCircle size={18} />
-                                </div>
-                                <div>
-                                    <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">New Lead Acquired</h4>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">123 Maple Avenue added to pipeline via Zillow Import.</p>
-                                    <span className="text-[10px] text-slate-400 mt-2 block">2 hours ago</span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
+export default function WholesaleNexus(){
+  const [view,setView]=useState('overview');
+  const [mobileNav,setMobileNav]=useState(false);
+  const [completed,setCompleted]=useState(()=>{try{return JSON.parse(localStorage.getItem('wn-lessons')||'[]')}catch{return []}});
+  const [openLesson,setOpenLesson]=useState(0);
+  const [stateQuery,setStateQuery]=useState('');
+  const [activeState,setActiveState]=useState('OK');
+  const [termQuery,setTermQuery]=useState('');
+  const nav=[['overview','Overview',Home],['academy','Training syllabus',BookOpen],['analyzer','Deal analyzer',Calculator],['laws','State law library',Landmark],['dictionary','Real estate dictionary',FileText]];
+  const activeTitle=nav.find(n=>n[0]===view)?.[1]||'Overview';
+  const toggleLesson=i=>{const next=completed.includes(i)?completed.filter(x=>x!==i):[...completed,i];setCompleted(next);localStorage.setItem('wn-lessons',JSON.stringify(next))};
+  const completedPct=Math.round(completed.length/LESSONS.length*100);
+  const filteredStates=STATES.filter(s=>`${s.name} ${s.code}`.toLowerCase().includes(stateQuery.toLowerCase()));
+  const filteredTerms=TERMS.filter(t=>t.join(' ').toLowerCase().includes(termQuery.toLowerCase()));
 
-const ZillowIntelligenceView = () => {
-    const [searchTerm, setSearchTerm] = useState('');
+  return <div className="app-shell">
+    <aside className={`sidebar ${mobileNav?'sidebar-open':''}`}>
+      <div className="brand"><div className="brand-mark">PP</div><div><strong>Paid Properties</strong><span>Investor Academy</span></div><button className="close-nav" aria-label="Close menu" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
+      <div className="sidebar-label">WORKSPACE</div>
+      <nav className="side-nav">{nav.map(([id,label,Icon])=><button key={id} className={`nav-item ${view===id?'nav-active':''}`} onClick={()=>{setView(id);setMobileNav(false)}}><Icon size={18}/><span>{label}</span>{view===id&&<span className="nav-marker"/>}</button>)}</nav>
+      <div className="sidebar-spacer"/>
+      <div className="sidebar-help"><ShieldCheck size={18}/><div><b>Learn with care</b><small>Education, not legal or investment advice.</small></div></div>
+      <div className="profile"><div className="avatar">RL</div><div><b>Paid Properties</b><small>Wholesaling education</small></div></div>
+    </aside>
+    {mobileNav&&<button className="scrim" aria-label="Close navigation" onClick={()=>setMobileNav(false)}/>}
+    <main className="main-area">
+      <header className="topbar"><button className="mobile-menu" aria-label="Open menu" onClick={()=>setMobileNav(true)}><Menu/></button><div className="breadcrumbs">Paid Properties <span>/</span> <b>{activeTitle}</b></div><div className="topbar-right"><span className="status-pill"><i/> Learning workspace</span><button className="help-button" aria-label="Help"><CircleHelp size={18}/></button></div></header>
+      <div className="page-wrap">
+        {view==='overview'&&<Overview onGo={setView} progress={completedPct}/>}
+        {view==='academy'&&<Academy completed={completed} onToggle={toggleLesson} openLesson={openLesson} setOpenLesson={setOpenLesson}/>}
+        {view==='analyzer'&&<Analyzer/>}
+        {view==='laws'&&<LawLibrary query={stateQuery} setQuery={setStateQuery} states={filteredStates} activeState={activeState} setActiveState={setActiveState}/>}
+        {view==='dictionary'&&<Dictionary query={termQuery} setQuery={setTermQuery} terms={filteredTerms}/>}
+      </div>
+    </main>
+  </div>
+}
 
-    const properties = [
-        { address: '123 Oak Lane', city: 'Austin, TX', price: '$450,000', beds: 4, baths: 3, sqft: 2400, img: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&q=80&w=800' },
-        { address: '8592 Pine Street', city: 'Dallas, TX', price: '$325,000', beds: 3, baths: 2, sqft: 1800, img: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&q=80&w=800' },
-        { address: '442 Elm Drive', city: 'Houston, TX', price: '$295,000', beds: 3, baths: 2, sqft: 1650, img: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b91d?auto=format&fit=crop&q=80&w=800' },
-    ];
+function PageHeading({eyebrow,title,description,action}){return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>{action}</div>}
 
-    return (
-        <div className="space-y-8">
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 text-white relative overflow-hidden shadow-xl">
-                <div className="relative z-10 max-w-2xl">
-                    <h2 className="text-3xl font-bold mb-4">Market Intelligence</h2>
-                    <p className="mb-8 text-blue-100 text-lg">Scrape market data instantly. Find off-market gems and analyze potential flips in seconds.</p>
+function Overview({onGo,progress}){
+  return <>
+    <PageHeading eyebrow="YOUR WORKSPACE" title="Build your next deal with confidence." description="Learn the process, check your assumptions, and keep state-specific rules in view." action={<AppButton kind="primary" onClick={()=>onGo('academy')}><BookOpen size={16}/> Continue learning</AppButton>}/>
+    <section className="welcome-card"><div className="welcome-copy"><div className="eyebrow light">PAID PROPERTIES FIELD GUIDE</div><h2>Better decisions start with better diligence.</h2><p>A practical learning path for analyzing opportunities, understanding your contract position, and working toward a clean closing.</p><AppButton kind="white" onClick={()=>onGo('academy')}>Open the syllabus <ChevronRight size={16}/></AppButton></div><div className="welcome-art"><div className="art-paper"><div className="paper-top"><span>DEAL REVIEW</span><span>FIELD NOTES</span></div><div className="paper-line wide"/><div className="paper-line"/><div className="paper-line medium"/><div className="paper-rule"/><div className="paper-cols"><div><small>ARV</small><b>$318,000</b></div><div><small>STATUS</small><b>Review</b></div></div></div><div className="art-stamp"><ShieldCheck size={18}/><span>DUE<br/>DILIGENCE</span></div></div></section>
+    <section className="stat-grid"><div className="stat-card"><div className="stat-icon"><BookOpen size={18}/></div><div><small>SYLLABUS PROGRESS</small><strong>{progress}%</strong><span>{Math.round(progress/10)} of 10 lessons complete</span></div><div className="stat-progress"><i style={{width:`${progress}%`}}/></div></div><div className="stat-card"><div className="stat-icon"><Calculator size={18}/></div><div><small>DEAL ANALYSIS</small><strong>ARV + offer</strong><span>Build a comp-based estimate</span></div><button className="card-link" onClick={()=>onGo('analyzer')}>Open tool <ChevronRight size={15}/></button></div><div className="stat-card"><div className="stat-icon"><Landmark size={18}/></div><div><small>STATE RULES</small><strong>50 states</strong><span>Start with your property’s state</span></div><button className="card-link" onClick={()=>onGo('laws')}>Browse library <ChevronRight size={15}/></button></div></section>
+    <div className="content-grid"><section className="panel next-panel"><div className="panel-heading"><div><div className="eyebrow">RECOMMENDED NEXT</div><h3>Comparable sales and ARV</h3></div><span className="time-chip">30 min</span></div><p>Learn how to select recent sold properties, account for meaningful differences, and communicate the limits of an estimate.</p><div className="lesson-progress"><span>Lesson 3 of 10</span><div><i style={{width:`${progress}%`}}/></div></div><AppButton kind="primary" onClick={()=>onGo('academy')}>Go to lesson <ChevronRight size={16}/></AppButton></section><section className="panel quick-panel"><div className="eyebrow">QUICK TOOLS</div><button className="quick-link" onClick={()=>onGo('analyzer')}><span className="quick-icon"><Target size={17}/></span><span><b>Estimate ARV & offer ceiling</b><small>Enter sold comps, repairs, and costs</small></span><ChevronRight size={17}/></button><button className="quick-link" onClick={()=>onGo('laws')}><span className="quick-icon"><Landmark size={17}/></span><span><b>Check a state’s rules</b><small>Review official sources and key questions</small></span><ChevronRight size={17}/></button><button className="quick-link" onClick={()=>onGo('dictionary')}><span className="quick-icon"><FileText size={17}/></span><span><b>Look up a real estate term</b><small>Plain-language definitions</small></span><ChevronRight size={17}/></button></section></div>
+    <div className="notice"><ShieldCheck size={17}/><p><b>Important:</b> Real estate laws vary by state and can change. Verify current requirements with the state regulator, official statutes, closing professionals, and a local attorney before acting.</p></div>
+  </>
+}
 
-                    <div className="bg-white/10 backdrop-blur-md p-2 rounded-2xl border border-white/20 flex gap-2 shadow-2xl">
-                        <div className="flex-1 flex items-center px-4">
-                            <Search className="text-white/70 mr-3" />
-                            <input
-                                type="text"
-                                placeholder="Enter City, Zip, or Address..."
-                                className="bg-transparent border-none outline-none text-white placeholder-white/60 w-full font-medium"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                        </div>
-                        <button
-                            onClick={() => alert(`Analyzing market for: ${searchTerm || "Current Location"}`)}
-                            className="bg-white text-blue-600 px-8 py-3 rounded-xl font-bold hover:bg-blue-50 transition-colors"
-                        >
-                            Analyze
-                        </button>
-                    </div>
-                </div>
-                <div className="absolute right-0 top-0 h-full w-1/2 bg-[url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=1000')] bg-cover opacity-20 mix-blend-overlay"></div>
-            </div>
+function Academy({completed,onToggle,openLesson,setOpenLesson}){
+  return <><PageHeading eyebrow="LEARN THE PROCESS" title="Wholesaling syllabus" description="Ten practical modules, from lead qualification through closing. Work through the lessons in order or jump to the skill you need." action={<div className="progress-summary"><b>{completed.length}/10</b><span>lessons complete</span></div>}/>
+    <div className="academy-layout"><section className="lesson-list">{LESSONS.map((l,i)=><article className={`lesson-card ${openLesson===i?'lesson-expanded':''}`} key={l.title}><button className="lesson-head" onClick={()=>setOpenLesson(openLesson===i?-1:i)}><span className={`lesson-number ${completed.includes(i)?'done':''}`}>{completed.includes(i)?<Check size={15}/>:String(i+1).padStart(2,'0')}</span><span className="lesson-title"><b>{l.title}</b><small>Module {i+1} · {l.time}</small></span><ChevronDown className={openLesson===i?'rotated':''} size={18}/></button>{openLesson===i&&<div className="lesson-body"><div className="lesson-goal"><b>Learning objective</b><p>{l.goal}</p></div><h4>Key ideas</h4><ul>{l.points.map(p=><li key={p}>{p}</li>)}</ul><div className="practice"><b>Field exercise</b><p>{l.task}</p></div><AppButton kind={completed.includes(i)?'secondary':'primary'} onClick={()=>onToggle(i)}>{completed.includes(i)?<><Check size={16}/> Marked complete</>:<>Mark lesson complete</>}</AppButton></div>}</article>)}</section><aside className="panel syllabus-aside"><div className="aside-icon"><BookOpen size={20}/></div><h3>How to use this syllabus</h3><p>Each lesson pairs a practical idea with a field exercise. Keep notes and use the Deal Analyzer to work through sample numbers.</p><div className="aside-divider"/><b>Topics covered</b><ul className="topic-list"><li>Lead qualification</li><li>Comparable sales & ARV</li><li>Repairs and offer math</li><li>Contracts & assignment</li><li>State rules and closing</li></ul><div className="mini-disclaimer">Examples are educational. Contracts and legal requirements need review for the transaction’s state.</div></aside></div>
+  </>
+}
 
-            <div className="flex justify-center my-6">
-                <button
-                    onClick={() => alert("Market analysis simulation started... This would trigger a real scraper in the production app.")}
-                    className="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-lg"
-                >
-                    Run Deep Market Scan
-                </button>
-            </div>
+function Analyzer(){
+  const [subjectSqft,setSubjectSqft]=useState(1600);const [repair,setRepair]=useState(42000);const [closing,setClosing]=useState(9000);const [holding,setHolding]=useState(7000);const [profit,setProfit]=useState(35000);const [assignment,setAssignment]=useState(10000);const [salePct,setSalePct]=useState(7);const [sizeAdjustment,setSizeAdjustment]=useState(50);const [comps,setComps]=useState(START_COMPS);
+  const estimate=useMemo(()=>{const rows=comps.filter(c=>Number(c.sold)>0&&Number(c.sqft)>0&&Number(c.weight)>0).map(c=>{const sizeAdj=(Number(subjectSqft)-Number(c.sqft))*Number(sizeAdjustment);return {...c,adjusted:Number(c.sold)+sizeAdj,weight:Number(c.weight)}});const totalWeight=rows.reduce((a,c)=>a+c.weight,0);const arv=totalWeight?rows.reduce((a,c)=>a+c.adjusted*c.weight,0)/totalWeight:0;const selling=arv*(Number(salePct)/100);const ceiling=arv-Number(repair)-Number(closing)-Number(holding)-Number(profit)-Number(assignment)-selling;return {rows,arv,selling,ceiling}} ,[comps,subjectSqft,repair,closing,holding,profit,assignment,salePct,sizeAdjustment]);
+  const updateComp=(i,key,val)=>setComps(cs=>cs.map((c,n)=>n===i?{...c,[key]:val}:c));
+  const addComp=()=>setComps(cs=>[...cs,{address:`Comparable ${cs.length+1}`,saleDate:'',sold:'',sqft:'',weight:1}]);
+  const removeComp=i=>setComps(cs=>cs.filter((_,n)=>n!==i));
+  return <><PageHeading eyebrow="UNDERWRITE BEFORE YOU OFFER" title="Deal analyzer" description="Estimate ARV from adjusted sold comps, then calculate an offer ceiling from costs and the buyer’s target profit."/>
+    <div className="analyzer-grid"><div className="analyzer-main"><section className="panel form-panel"><div className="section-title"><span className="step">1</span><div><h3>Subject property</h3><p>Use the finished, post-repair size for the estimate.</p></div></div><label className="field-label">Finished area <span>square feet</span><input type="number" min="0" value={subjectSqft} onChange={e=>setSubjectSqft(+e.target.value)}/></label></section>
+      <section className="panel form-panel"><div className="section-title"><span className="step">2</span><div><h3>Comparable sold properties</h3><p>Prefer recent closed sales with similar location, type, layout, and condition.</p></div></div><div className="table-wrap"><table className="comps-table"><thead><tr><th>Comp address / label</th><th>Sold date</th><th>Sale price</th><th>Sq ft</th><th>Weight</th><th/></tr></thead><tbody>{comps.map((c,i)=><tr key={i}><td><input aria-label="Comp address or label" value={c.address} onChange={e=>updateComp(i,'address',e.target.value)}/></td><td><input aria-label="Comp sold date" type="date" value={c.saleDate||''} onChange={e=>updateComp(i,'saleDate',e.target.value)}/></td><td><input aria-label="Sale price" type="number" value={c.sold} onChange={e=>updateComp(i,'sold',e.target.value)}/></td><td><input aria-label="Comp square feet" type="number" value={c.sqft} onChange={e=>updateComp(i,'sqft',e.target.value)}/></td><td><select aria-label="Comp weight" value={c.weight} onChange={e=>updateComp(i,'weight',e.target.value)}><option value="1">1 · lower</option><option value="2">2 · medium</option><option value="3">3 · stronger</option></select></td><td><button className="remove-button" disabled={comps.length<2} onClick={()=>removeComp(i)} aria-label="Remove comp">×</button></td></tr>)}</tbody></table></div><div className="comp-method"><b>Size adjustment</b><label>$ <input aria-label="Size adjustment per square foot" type="number" min="0" value={sizeAdjustment} onChange={e=>setSizeAdjustment(+e.target.value)}/> per sq ft</label><small>Used to adjust sold price for size difference. Use local evidence to set this value; it is not an appraisal.</small></div><AppButton onClick={addComp}>+ Add sold comp</AppButton></section>
+      <section className="panel form-panel"><div className="section-title"><span className="step">3</span><div><h3>Costs and target returns</h3><p>Use quotes and market-specific estimates where possible.</p></div></div><div className="field-grid">{[['Repairs',repair,setRepair],['Closing & transaction costs',closing,setClosing],['Holding & financing',holding,setHolding],['Investor target profit',profit,setProfit],['Assignment fee',assignment,setAssignment]].map(([label,value,set])=><label className="field-label" key={label}>{label}<div className="money-input"><span>$</span><input type="number" min="0" value={value} onChange={e=>set(+e.target.value)}/></div></label>)}<label className="field-label">Resale cost allowance <span>percent of ARV</span><div className="money-input percent-input"><input type="number" min="0" max="100" value={salePct} onChange={e=>setSalePct(+e.target.value)}/><span>%</span></div></label></div></section></div>
+      <aside className="analysis-result"><div className="result-label">ESTIMATED ARV</div><div className="result-value">{MONEY(estimate.arv)}</div><div className="result-note">Weighted estimate from {estimate.rows.length} entered sold comp{estimate.rows.length===1?'':'s'}.</div><div className="result-separator"/><div className="ceiling-label">Estimated buyer purchase ceiling</div><div className="ceiling-value">{MONEY(Math.max(0,estimate.ceiling))}</div><p>This ceiling subtracts repairs, closing costs, holding costs, target profit, assignment fee, and resale costs from estimated ARV.</p><div className="math-breakdown">{[['Estimated ARV',estimate.arv],['Repairs',-Number(repair)],['Closing & transaction',-Number(closing)],['Holding & financing',-Number(holding)],['Investor target profit',-Number(profit)],['Assignment fee',-Number(assignment)],['Resale costs',-estimate.selling]].map(([l,v])=><div key={l}><span>{l}</span><b>{v<0?'−':''}{MONEY(Math.abs(v))}</b></div>)}</div><div className="result-caveat"><ShieldCheck size={16}/><span>Estimate only. Verify comps, repair scope, title, financing, and the contract’s legal requirements.</span></div></aside></div>
+    <div className="notice"><CircleHelp size={17}/><p>ARV is not a formal appraisal. Comps should be verified against reliable closed-sale data. The familiar 70% rule is only a rough screening shortcut; actual investor costs and returns vary by market and deal.</p></div>
+  </>
+}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {properties.map((prop, i) => (
-                    <div key={i} className="group relative bg-white dark:bg-slate-800 rounded-3xl overflow-hidden shadow-lg border border-gray-100 dark:border-slate-700/50 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                        <div className="h-64 relative overflow-hidden">
-                            <img src={prop.img} alt="Property" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                            <div className="absolute bottom-4 left-4 bg-black/60 backdrop-blur-md text-white px-3 py-1 rounded-lg text-sm font-bold border border-white/20">
-                                Market Match: 94%
-                            </div>
-                        </div>
-                        <div className="p-6">
-                            <div className="flex justify-between items-start mb-4">
-                                <div>
-                                    <h3 className="text-xl font-bold text-slate-900 dark:text-white">{prop.price}</h3>
-                                    <p className="text-slate-500 dark:text-slate-400 text-sm">{prop.address}, {prop.city}</p>
-                                </div>
-                                <div className="p-2 bg-blue-50 dark:bg-slate-700 rounded-full text-blue-600 dark:text-blue-400">
-                                    <BookmarkIconWrapper size={20} />
-                                </div>
-                            </div>
+function LawLibrary({query,setQuery,states,activeState,setActiveState}){
+  const state=STATES.find(s=>s.code===activeState)||STATES[0];
+  const law=LAW_SUMMARIES[state.code]||null;
+  return <><PageHeading eyebrow="COMPLIANCE REFERENCE" title="State law library" description="Start with the rules for the state where the property is located. Confirm current law and local requirements before marketing or signing."/>
+    <div className="law-callout"><Landmark size={19}/><p><b>Use primary sources.</b> This directory is a research aid, not a legal opinion or a complete compliance determination. State statutes, regulations, local ordinances, and regulator guidance can change.</p></div>
+    <div className="law-layout"><section className="panel state-picker"><label className="search-box"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a state"/></label><div className="state-list">{states.map(s=><button key={s.code} className={`state-row ${activeState===s.code?'selected':''}`} onClick={()=>setActiveState(s.code)}><span>{s.name}</span><small>{s.code}</small></button>)}</div></section>
+      <section className="panel state-detail"><div className="state-kicker">STATE REFERENCE</div><div className="state-title"><div><h2>{state.name}</h2><p>Property state: {state.code}</p></div><span className={`review-badge ${law?'review-partial':''}`}>{law?'Official sources summarized':'Source review needed'}</span></div><div className="law-divider"/>
+        {law?<><div className="law-summary"><h3>{law.title}</h3><p>{law.summary}</p><p className="citation-line"><b>Reference:</b> {law.citations}</p><p className="law-caution">Verify the statute’s current text, effective dates, definitions, exceptions, regulations, and required forms with a locally licensed attorney before relying on this summary.</p><div className="source-list">{law.sources.map(([label,url])=><a href={url} target="_blank" rel="noreferrer" key={url}>{label}<ChevronRight size={14}/></a>)}</div><small className="source-date">Official-source review: {law.date} · Check for later changes</small></div></>:<><div className="coverage-card"><div className="coverage-icon"><CircleHelp size={19}/></div><div><b>State-specific summary is not yet verified in this edition.</b><p>Use the official legislature and real estate regulator to check the topics below. The library does not assume that rules in another state apply here.</p></div></div><div className="law-checks"><h3>Questions to verify for {state.name}</h3><ul><li>When does negotiating, finding buyers, or receiving compensation require a real estate license?</li><li>May a contract purchaser assign the agreement, and is seller consent or notice required?</li><li>What disclosures, cancellation rights, forms, or timing rules apply to residential wholesale transactions?</li><li>What can be advertised: the property, a contract, or an equitable interest?</li><li>Are there local, foreclosure, probate, fair housing, telemarketing, or consumer-protection rules that affect outreach?</li></ul></div><div className="source-list"><a href="https://www.usa.gov/state-government" target="_blank" rel="noreferrer">USA.gov directory: find {state.name}’s official government and legislature <ChevronRight size={14}/></a></div><div className="mini-disclaimer">Before acting, confirm the current text with official sources and a locally licensed real estate attorney. Do not rely on a general online summary for a live transaction.</div></>}
+        <div className="research-status"><span className="status-dot"/>Coverage status: {law?'Official-source summary listed; verify applicability.':'Official-source research pending.'}</div>
+      </section></div>
+  </>
+}
 
-                            <div className="flex gap-4 text-sm text-slate-600 dark:text-slate-400 mb-6 border-t border-gray-100 dark:border-slate-700 pt-4">
-                                <span className="flex items-center gap-1"><Home size={16} /> {prop.beds} bds</span>
-                                <span className="flex items-center gap-1"><Building size={16} /> {prop.baths} ba</span>
-                                <span className="flex items-center gap-1"><MapPin size={16} /> {prop.sqft} sqft</span>
-                            </div>
-
-                            <button
-                                onClick={() => alert(`Imported ${prop.address} to Pipeline!`)}
-                                className="w-full py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-                            >
-                                <Import size={18} />
-                                Import to Pipeline
-                            </button>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div >
-    );
-};
-
-const DocumentCenterView = () => {
-    const [template, setTemplate] = useState('purchase');
-
-    return (
-        <div className="flex flex-col lg:flex-row gap-8 h-[calc(100vh-200px)] min-h-[600px]">
-            {/* Editor Sidebar */}
-            <div className="w-full lg:w-1/3 bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700/50 p-6 overflow-y-auto">
-                <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-                    <FileText className="text-blue-500" /> Contract Engine
-                </h3>
-
-                <div className="space-y-6">
-                    <div>
-                        <label className="text-sm font-semibold text-slate-500 mb-2 block">Contract Type</label>
-                        <div className="flex p-1 bg-gray-100 dark:bg-slate-700 rounded-xl">
-                            {['purchase', 'assignment'].map(t => (
-                                <button
-                                    key={t}
-                                    onClick={() => setTemplate(t)}
-                                    className={`flex-1 py-2 text-sm font-medium rounded-lg capitalize transition-all ${template === t ? 'bg-white dark:bg-slate-600 shadow text-blue-600 dark:text-white' : 'text-slate-500'}`}
-                                >
-                                    {t}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="space-y-4">
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Buyer Details</label>
-                            <input type="text" placeholder="Full Legal Name" className="w-full p-3 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none transition-all" />
-                            <input type="text" placeholder="Mailing Address" className="w-full p-3 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none transition-all" />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Property Details</label>
-                            <input type="text" placeholder="Subject Property Address" className="w-full p-3 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none transition-all" />
-                            <input type="number" placeholder="Purchase Price ($)" className="w-full p-3 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none transition-all" />
-                        </div>
-                    </div>
-
-                    <button
-                        onClick={() => alert("Contract generated and sent for e-signature!")}
-                        className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-bold shadow-lg hover:shadow-blue-500/25 transition-all flex items-center justify-center gap-2"
-                    >
-                        <FileSignature size={20} />
-                        Generate & Sign
-                    </button>
-                </div>
-            </div>
-
-            {/* Document Preview */}
-            <div className="flex-1 bg-gray-200 dark:bg-slate-900/50 p-8 rounded-3xl border border-gray-100 dark:border-slate-700 overflow-y-auto">
-                <div className="bg-white text-slate-900 min-h-[800px] p-12 shadow-2xl mx-auto max-w-3xl relative">
-                    <div className="absolute top-0 right-0 p-4 opacity-10">
-                        <Scale size={100} />
-                    </div>
-
-                    <h1 className="text-3xl font-serif font-bold text-center mb-12 uppercase border-b-2 border-black pb-4">
-                        Real Estate {template} Agreement
-                    </h1>
-
-                    <div className="space-y-6 font-serif leading-relaxed text-justify">
-                        {template === 'purchase' ? (
-                            <>
-                                <p>
-                                    <strong>REAL ESTATE PURCHASE AGREEMENT</strong>
-                                </p>
-                                <p>
-                                    <strong>THIS AGREEMENT</strong> made this <span className="bg-blue-100 px-2">12th</span> day of <span className="bg-blue-100 px-2">December, 2024</span>, by and between <strong>[BUYER NAME]</strong> (hereinafter referred to as "Buyer") and <strong>[SELLER NAME]</strong> (hereinafter referred to as "Seller").
-                                </p>
-
-                                <p>
-                                    <strong>1. PROPERTY.</strong> Buyer agrees to purchase and Seller agrees to sell the property located at:
-                                    <br />
-                                    <span className="block my-2 p-3 bg-gray-50 border border-gray-200 italic text-center">[Property Address Will Appear Here]</span>
-                                    together with all fixtures, landscaping, improvements, and appurtenances defined herein.
-                                </p>
-
-                                <p>
-                                    <strong>2. PURCHASE PRICE.</strong> The total purchase price to be paid for the Property shall be
-                                    <span className="mx-2 font-bold">$[Price]</span>, payable as follows:
-                                    Earnest money deposit of $1,000.00 to be held in escrow.
-                                </p>
-
-                                <p>
-                                    <strong>3. CLOSING.</strong> Closing shall occur on or before [Date], at a title company mutually agreed upon by both parties.
-                                </p>
-                            </>
-                        ) : (
-                            <>
-                                <p>
-                                    <strong>ASSIGNMENT OF CONTRACT AGREEMENT</strong>
-                                </p>
-                                <p>
-                                    <strong>THIS ASSIGNMENT</strong> is made and entered into as of this ____ day of _______, 20__, by and between <strong>[ASSIGNOR NAME]</strong> ("Assignor") and <strong>[ASSIGNEE NAME]</strong> ("Assignee").
-                                </p>
-
-                                <p>
-                                    <strong>1. THE CONTRACT.</strong> Assignor entered into a Purchase and Sale Agreement with the original Seller for the property located at:
-                                    <br />
-                                    <span className="block my-2 p-3 bg-gray-50 border border-gray-200 italic text-center">[Subject Property Address]</span>
-                                </p>
-
-                                <p>
-                                    <strong>2. ASSIGNMENT FEE.</strong> In consideration of the assignment of said contract, the Assignee agrees to pay the Assignor an Assignment Fee of
-                                    <span className="mx-2 font-bold bg-yellow-100">$[Wholesale Fee]</span>
-                                    payable at closing.
-                                </p>
-
-                                <p>
-                                    <strong>3. CLOSING & COSTS.</strong> Assignee assumes all obligations, costs, and risks associated with the original Purchase Agreement, including closing costs and earnest money reimbursement.
-                                </p>
-                            </>
-                        )}
-
-                        <div className="mt-20 pt-10 border-t border-black grid grid-cols-2 gap-20">
-                            <div>
-                                <div className="h-12 border-b border-black mb-2 font-handwriting text-2xl text-blue-700 pl-4 pt-2">
-                                    Sign Here...
-                                </div>
-                                <p className="text-xs uppercase font-bold">{template === 'purchase' ? 'Buyer' : 'Assignor'} Signature</p>
-                            </div>
-                            <div>
-                                <div className="h-12 border-b border-black mb-2"></div>
-                                <p className="text-xs uppercase font-bold">{template === 'purchase' ? 'Seller' : 'Assignee'} Signature</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-const ROIAnalysisView = () => {
-    const [arv, setArv] = useState(350000);
-    const [repairs, setRepairs] = useState(45000);
-    const [fee, setFee] = useState(10000);
-    const percentRule = 0.70;
-
-    const mao = (arv * percentRule) - repairs - fee;
-
-    return (
-        <div className="max-w-4xl mx-auto space-y-8">
-            <div className="text-center space-y-2">
-                <h2 className="text-3xl font-bold">MAO Calculator</h2>
-                <p className="text-slate-500 dark:text-slate-400">Maximum Allowable Offer based on the 70% rule</p>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-8">
-                {/* Inputs */}
-                <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700/50 space-y-6">
-                    <div>
-                        <label className="block text-sm font-bold text-slate-500 mb-2">After Repair Value (ARV)</label>
-                        <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
-                            <input
-                                type="number"
-                                value={arv}
-                                onChange={(e) => setArv(Number(e.target.value))}
-                                className="w-full pl-8 pr-4 py-4 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 dark:text-white font-bold text-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                            />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-bold text-slate-500 mb-2">Estimated Repairs</label>
-                        <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
-                            <input
-                                type="number"
-                                value={repairs}
-                                onChange={(e) => setRepairs(Number(e.target.value))}
-                                className="w-full pl-8 pr-4 py-4 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 dark:text-white font-bold text-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                            />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-bold text-slate-500 mb-2">Wholesale Fee</label>
-                        <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
-                            <input
-                                type="number"
-                                value={fee}
-                                onChange={(e) => setFee(Number(e.target.value))}
-                                className="w-full pl-8 pr-4 py-4 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 dark:text-white font-bold text-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                {/* Results */}
-                <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-8 rounded-3xl shadow-xl flex flex-col justify-center items-center text-center relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
-                    <div className="relative z-10 space-y-2">
-                        <span className="text-blue-400 font-bold tracking-widest uppercase text-sm">Target Offer Price</span>
-                        <h3 className="text-6xl font-bold tracking-tighter">
-                            ${mao.toLocaleString()}
-                        </h3>
-                        <p className="text-slate-400 max-w-xs mx-auto mt-4 text-sm">
-                            This offer leaves you with ${fee.toLocaleString()} profit and the investor with 30% equity spread.
-                        </p>
-                    </div>
-
-                    <div className="w-full bg-white/10 rounded-full h-2 mt-8 overflow-hidden">
-                        <div className="bg-green-500 w-[70%] h-full"></div>
-                    </div>
-                    <div className="flex justify-between w-full mt-2 text-xs text-slate-400">
-                        <span>Risk: Low</span>
-                        <span>Margin: Healthy</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-const PipelineTrackingView = () => {
-    const [pipelineDeals, setPipelineDeals] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        const fetchDeals = async () => {
-            if (!supabase) {
-                // Fallback to mock data if no Supabase connection
-                setPipelineDeals([
-                    { id: 1, address: '123 Oak Lane', stage: 'Under Contract', value: '$12,000', date: 'Oct 12', status: 'active' },
-                    { id: 2, address: '442 Elm Drive', stage: 'Prospecting', value: '$8,500', date: 'Nov 01', status: 'pending' },
-                    { id: 3, address: '8592 Pine Street', stage: 'Closed', value: '$15,200', date: 'Sep 28', status: 'closed' },
-                    { id: 4, address: '777 Lucky Ave', stage: 'Negotiation', value: '$10,000', date: 'Nov 05', status: 'active' },
-                ]);
-                setLoading(false);
-                return;
-            }
-
-            const { data, error } = await supabase
-                .from('deals')
-                .select('*')
-                .order('created_at', { ascending: false });
-
-            if (error) {
-                console.error('Error fetching deals:', error);
-                setPipelineDeals([
-                    { id: 1, address: '123 Oak Lane', stage: 'Under Contract', value: '$12,000', date: 'Oct 12', status: 'active' },
-                    { id: 2, address: '442 Elm Drive', stage: 'Prospecting', value: '$8,500', date: 'Nov 01', status: 'pending' },
-                    { id: 3, address: '8592 Pine Street', stage: 'Closed', value: '$15,200', date: 'Sep 28', status: 'closed' },
-                    { id: 4, address: '777 Lucky Ave', stage: 'Negotiation', value: '$10,000', date: 'Nov 05', status: 'active' },
-                ]);
-            } else {
-                setPipelineDeals(data);
-            }
-            setLoading(false);
-        };
-
-        fetchDeals();
-    }, []);
-
-    const getStatusStyle = (status) => {
-        if (status === 'active') return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
-        if (status === 'closed') return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
-        return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
-    }
-
-    return (
-        <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700/50 overflow-hidden">
-            <div className="p-6 border-b border-gray-100 dark:border-slate-700 flex justify-between items-center">
-                <h3 className="text-xl font-bold">Deal Pipeline</h3>
-                <button
-                    onClick={() => alert("Create New Deal modal would open here.")}
-                    className="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-sm font-bold"
-                >
-                    + New Deal
-                </button>
-            </div>
-            <div className="overflow-x-auto">
-                <table className="w-full">
-                    <thead className="bg-gray-50 dark:bg-slate-900/50">
-                        <tr>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Property</th>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Stage</th>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Est. Profit</th>
-                            <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Date Added</th>
-                            <th className="px-6 py-4 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
-                        {loading && (
-                            <tr><td colSpan="5" className="p-4 text-center text-slate-500">Loading pipeline data...</td></tr>
-                        )}
-                        {!loading && pipelineDeals.map(deal => (
-                            <tr key={deal.id} className="hover:bg-gray-50 dark:hover:bg-slate-700/20 transition-colors">
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <div className="font-bold text-slate-900 dark:text-white">{deal.address}</div>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${getStatusStyle(deal.status)}`}>
-                                        {deal.stage}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">
-                                    {deal.value}
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
-                                    {deal.date}
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                    <button
-                                        onClick={() => alert(`Editing deal: ${deal.address}`)}
-                                        className="text-blue-600 hover:text-blue-900 dark:hover:text-blue-400"
-                                    >
-                                        Edit
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    );
-};
-
-const LegalHubView = () => {
-    return (
-        <div className="space-y-6">
-            <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700/50 text-center">
-                <h2 className="text-2xl font-bold mb-4">Compliance Search</h2>
-                <div className="max-w-md mx-auto relative">
-                    <input
-                        type="text"
-                        placeholder="Search by State (e.g. Florida)..."
-                        className="w-full pl-5 pr-12 py-4 rounded-2xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none"
-                    />
-                    <button className="absolute right-2 top-2 p-2 bg-blue-600 rounded-xl text-white">
-                        <Search size={20} />
-                    </button>
-                </div>
-                <p className="mt-4 text-sm text-slate-500">
-                    Always verify wholesaling laws in your target market. Disclaimer: This is not legal advice.
-                </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {['Double Closing', 'Assignment of Contract', 'Novation Agreement', 'Earnest Money', 'Probate Leads', 'Subject To'].map((term, i) => (
-                    <div key={i} className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700/50 hover:border-blue-500 dark:hover:border-blue-500 transition-colors group cursor-pointer">
-                        <div className="flex justify-between items-start mb-2">
-                            <h3 className="font-bold text-lg group-hover:text-blue-500 transition-colors">{term}</h3>
-                            <ChevronRight size={16} className="text-slate-400 group-hover:translate-x-1 transition-transform" />
-                        </div>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-3">
-                            Common real estate investing term used throughout the wholesaling process. Click to view detailed definition and legal context.
-                        </p>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-};
-
-// Helper Wrapper for icons used in map (handled locally to avoid clutter in main component)
-const BookmarkIconWrapper = ({ size }) => <Briefcase size={size} />;
-
-export default WholesaleNexus;
+function Dictionary({query,setQuery,terms}){
+  return <><PageHeading eyebrow="PLAIN-LANGUAGE REFERENCE" title="Real estate dictionary" description="Common terms used in wholesaling, deal analysis, contracts, and closing. Check the contract and local law for how a term applies to your deal."/><label className="search-box dictionary-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search terms and definitions"/></label><div className="dictionary-grid">{terms.map(([term,definition])=><article className="panel term-card" key={term}><div className="term-letter">{term[0]}</div><div><h3>{term}</h3><p>{definition}</p></div></article>)}</div>{!terms.length&&<div className="empty-state">No matching term. Try a different search.</div>}</>
+}
